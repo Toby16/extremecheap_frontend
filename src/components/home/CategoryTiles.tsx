@@ -36,7 +36,9 @@ export function CategoryTiles() {
               >
                 <div>
                   <h3 className="text-title-lg">{c.name}</h3>
-                  <p className="mt-1 text-body-sm text-muted tabular-nums">{c.product_count} models</p>
+                                    <p className="mt-1 text-body-sm text-muted tabular-nums">
+                    {c.product_count !== null ? `${c.product_count} models` : `${c.brand_count} brands`}
+                  </p>
                   <span className="mt-4 inline-flex items-center gap-1 text-label-lg text-primary">
                     Shop now
                     <ArrowUpRight

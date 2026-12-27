@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/vi/:path*", "destination": "https://https://extremecheap.ghostroute.icu/api/vi/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

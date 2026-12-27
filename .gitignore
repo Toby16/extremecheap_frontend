@@ -25,6 +25,9 @@ dist-ssr
 
 # Environments
 .env
-.env.*
+
+src/vite-env.d.ts
+src/mocks/
+public/mockServiceWorker.js
 
 

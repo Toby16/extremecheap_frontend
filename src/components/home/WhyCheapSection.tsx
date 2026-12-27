@@ -8,7 +8,7 @@ export function WhyCheapSection({ info }: { info: WhyCheap }) {
   return (
     <section aria-labelledby="why-cheap-heading" className="rounded-xl border border-line bg-card p-6 sm:p-10">
       <h2 id="why-cheap-heading" className="text-display-md">
-        {info.headline}
+        Why are our prices so low?
       </h2>
       <p className="mt-3 max-w-2xl text-body-lg text-muted">{info.subtext}</p>
 

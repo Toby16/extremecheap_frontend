@@ -1,7 +1,8 @@
-import { useState, type SyntheticEvent } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router'
+
+import { Link, NavLink } from 'react-router'
 import { Heart, Moon, Package, Search, ShoppingBag, Sun } from 'lucide-react'
 import { IconButton } from '@/components/ui/IconButton'
+import { SearchBox } from '@/components/search/SearchBox'
 import { useTheme } from '@/hooks/useTheme'
 import { iconButtonClass } from '@/lib/styles'
 
@@ -23,14 +24,6 @@ function navClass(accent?: boolean) {
 
 export function Header() {
   const { theme, toggle } = useTheme()
-  const navigate = useNavigate()
-  const [query, setQuery] = useState('')
-
-  function onSearch(e: SyntheticEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const q = query.trim()
-    if (q) navigate(`/search?q=${encodeURIComponent(q)}`)
-  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
@@ -47,19 +40,9 @@ export function Header() {
           ))}
         </nav>
 
-        <form role="search" onSubmit={onSearch} className="ml-auto hidden max-w-md flex-1 md:block">
-          <label className="relative block">
-            <span className="sr-only">Search products</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search Samsung, Apple, Xiaomi, PS5..."
-              className="h-11 w-full rounded-md border border-line bg-card pr-11 pl-4 text-body-md placeholder:text-subtle"
-            />
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-subtle" />
-          </label>
-        </form>
+         <div className="ml-auto hidden max-w-md flex-1 md:block">
+          <SearchBox variant="header" />
+        </div>
 
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           <Link to="/track-order" className="mr-1 hidden items-center gap-1.5 text-label-lg text-muted hover:text-fg xl:flex">
