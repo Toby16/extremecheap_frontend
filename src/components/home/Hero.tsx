@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+
+import { Link } from 'react-router'
 import { motion } from 'motion/react'
-import { Clock, Search, ShieldCheck, Truck } from 'lucide-react'
+import { Clock, ShieldCheck, Truck } from 'lucide-react'
+import { SearchBox } from '@/components/search/SearchBox'
 import type { ProductCard } from '@/types/api'
 
 const TRUST = [
@@ -21,14 +22,6 @@ const shopLink =
   'rounded-md border border-line bg-card px-5 py-3 text-label-lg transition duration-160 ease-standard hover:-translate-y-0.5 hover:border-primary active:scale-95'
 
 export function Hero({ products, trending }: { products: ProductCard[]; trending: string[] }) {
-  const navigate = useNavigate()
-  const [query, setQuery] = useState('')
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault()
-    const q = query.trim()
-    if (q) navigate(`/search?q=${encodeURIComponent(q)}`)
-  }
 
   return (
     <section
@@ -39,7 +32,7 @@ export function Hero({ products, trending }: { products: ProductCard[]; trending
           'radial-gradient(60% 90% at 88% 10%, color-mix(in srgb, var(--grad-from) 22%, transparent), transparent), radial-gradient(50% 70% at 70% 100%, color-mix(in srgb, var(--grad-to) 16%, transparent), transparent)',
       }}
     >
-      <div className="grid items-center gap-8 px-6 py-10 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:py-12">
+      <div className={`{grid items-center gap-8 px-6 py-10 sm:px-10 lg:py-12 ${products.length > 0 ? 'lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : ''}}`}>
         <div>
           <h1 id="hero-heading" className="text-display-md">
             Premium gadgets. Unbelievable prices.
@@ -48,25 +41,9 @@ export function Hero({ products, trending }: { products: ProductCard[]; trending
             Phones, laptops and gaming consoles from top brands, at prices that are hard to believe.
           </p>
 
-          <form role="search" onSubmit={onSubmit} className="mt-6 flex max-w-xl gap-2">
-            <label className="relative flex-1">
-              <span className="sr-only">Search products</span>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search Samsung, iPhone, PS5, MacBook..."
-                className="h-12 w-full rounded-md border border-line bg-bg pr-4 pl-11 text-body-md placeholder:text-subtle"
-              />
-              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-subtle" />
-            </label>
-            <button
-              type="submit"
-              className="rounded-md bg-violet-container px-5 text-label-lg text-white transition duration-160 ease-standard hover:-translate-y-0.5 hover:shadow-lift active:scale-95"
-            >
-              Search
-            </button>
-          </form>
+          <div className="mt-6 max-w-xl">
+            <SearchBox variant="hero" />
+          </div>
 
           {trending.length > 0 && (
             <p className="mt-3 flex flex-wrap items-center gap-2 text-label-md text-muted">
@@ -109,6 +86,7 @@ export function Hero({ products, trending }: { products: ProductCard[]; trending
         </div>
 
         {/* Decorative: floating devices from different categories */}
+        {products.length > 0 && (
         <div aria-hidden className="relative hidden h-72 lg:block">
           {products.slice(0, 3).map((p, i) => (
             <motion.div
@@ -122,6 +100,7 @@ export function Hero({ products, trending }: { products: ProductCard[]; trending
             </motion.div>
           ))}
         </div>
+        )}
       </div>
     </section>
   )

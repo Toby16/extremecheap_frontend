@@ -48,7 +48,7 @@ export function FilterPanel({ facets, priceRange, filters, hideBrand = false }: 
   const ratingName = useId() // radio groups need unique names (the desktop and mobile panels can both exist)
 
   const brandFacet = hideBrand ? undefined : facets.find((f) => f.key === 'brand')
-  const attrFacets = facets.filter((f) => f.key !== 'brand')
+  const attrFacets = facets.filter((f) => f.key !== 'brand' && f.key !== 'category')
 
   return (
     <div className="space-y-5">

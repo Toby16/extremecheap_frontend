@@ -1,5 +1,13 @@
 import type { CryptoInfo, DeliveryInfo, WhyCheap } from '@/types/api';
 
+export const TRENDING_SEARCHES = [
+  'Galaxy S26',
+  'iPhone',
+  'MacBook',
+  'PlayStation',
+  'Xbox',
+];
+
 export const DELIVERY: DeliveryInfo = {
   headline: 'Free delivery on every order',
   subtext: 'Arrives in 2 to 5 business days. No shipping fees on any order.',

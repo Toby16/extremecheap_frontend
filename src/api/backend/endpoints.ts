@@ -5,13 +5,11 @@ import type {
   RawCategoriesResponse,
   RawDevice,
   RawListResponse,
+  RawSearchResponse,
 } from './types';
 
 const PAGE_SIZE = 20; // the backend returns at most 20 devices per page
 const MAX_PAGES = 10; // safety limit when looking for one device
-
-// The same data is asked for by several screens, so one request is shared for a short time.
-// These requests deliberately ignore AbortSignal: one screen leaving must not cancel the shared request.
 
 let categoriesCache: { at: number; promise: Promise<RawCategories> } | null =
   null;
@@ -91,4 +89,42 @@ export async function findDevice(
     if (!result.hasMore) return null;
   }
   return null;
+}
+
+const searchCache = new Map<
+  string,
+  { at: number; promise: Promise<RawDevice[]> }
+>();
+
+/** Searches one device type. A 400 or 404 from the backend is treated as "no results". */
+export function searchDevices(
+  device: CategorySlug,
+  text: string
+): Promise<RawDevice[]> {
+  const key = `${device}|${text.toLowerCase()}`;
+  const hit = searchCache.get(key);
+  if (hit && Date.now() - hit.at < 2 * 60_000) return hit.promise;
+
+  const promise = post<RawSearchResponse>('/search/device', {
+    device,
+    search_input: text,
+  })
+    .then((res) => res.results ?? [])
+    .catch((error: unknown): RawDevice[] => {
+      if (
+        error instanceof ApiError &&
+        (error.status === 400 || error.status === 404)
+      )
+        return [];
+      throw error;
+    });
+
+  // Keep the cache small: drop the oldest entry once it holds 50.
+  if (searchCache.size >= 50) {
+    const oldest = searchCache.keys().next().value;
+    if (oldest !== undefined) searchCache.delete(oldest);
+  }
+  searchCache.set(key, { at: Date.now(), promise });
+  promise.catch(() => searchCache.delete(key));
+  return promise;
 }

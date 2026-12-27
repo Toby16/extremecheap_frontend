@@ -48,9 +48,11 @@ interface Options {
   category?: CategorySlug;
   /** Set on a brand page: the brand is fixed and not user-selectable. */
   fixedBrand?: string;
+  /** Set on the search page. */
+  q?: string;
 }
 
-export function useProductFilters({ category, fixedBrand }: Options) {
+export function useProductFilters({ category, fixedBrand, q }: Options) {
   const [sp, setSp] = useSearchParams();
 
   // What the user picked, read from the URL.
@@ -82,6 +84,7 @@ export function useProductFilters({ category, fixedBrand }: Options) {
   const query = useMemo<Omit<ProductQuery, 'page'>>(
     () => ({
       category,
+      q: q || undefined,
       brand: selected.brands.length ? selected.brands : undefined,
       price_max: selected.maxPrice ? selected.maxPrice * 100 : undefined,
       on_sale: selected.onSale || undefined,
@@ -91,7 +94,7 @@ export function useProductFilters({ category, fixedBrand }: Options) {
       sort,
       page_size: PAGE_SIZE,
     }),
-    [category, selected, sort]
+    [category, q, selected, sort]
   );
 
   const update = useCallback(

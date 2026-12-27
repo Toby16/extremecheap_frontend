@@ -12,7 +12,8 @@ import { MobileFilterSheet } from './filters/MobileFilterSheet'
 
 interface Props {
   category?: CategorySlug
-  /** On a brand page the brand is fixed, so the Brand filter is hidden. */
+  q?: string
+  headingHidden?: boolean
   fixedBrand?: string
   title: string
   noun: string
@@ -21,12 +22,14 @@ interface Props {
 
 export function ProductExplorer({
   category,
+  q,
+  headingHidden,
   fixedBrand,
   title,
   noun,
   description = 'Browse every device, then narrow it down with filters.',
 }: Props) {
-  const filters = useProductFilters({ category, fixedBrand })
+  const filters = useProductFilters({ category, fixedBrand, q })
   const [sheetOpen, setSheetOpen] = useState(false)
   const hideBrand = Boolean(fixedBrand)
 
@@ -40,11 +43,11 @@ export function ProductExplorer({
   const priceRange = first?.price_range ?? null
 
   return (
-    <section id="all-products" aria-labelledby="all-products-heading" className="mt-16 scroll-mt-28">
-      <h2 id="all-products-heading" className="text-headline-lg">
+        <section id="all-products" aria-labelledby="all-products-heading" className={`${headingHidden ? 'mt-8' : 'mt-16'} scroll-mt-28`}>
+      <h2 id="all-products-heading" className={headingHidden ? 'sr-only' : 'text-headline-lg'}>
         {title}
       </h2>
-      <p className="mt-2 text-body-lg text-muted">{description}</p>
+      {!headingHidden && <p className="mt-2 text-body-lg text-muted">{description}</p>}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside

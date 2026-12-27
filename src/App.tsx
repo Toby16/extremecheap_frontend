@@ -21,7 +21,7 @@
         <Route index lazy={() => import('@/pages/HomePage')} />
         <Route path="product/:slug" lazy={() => import('@/pages/ProductPage')} />
         <Route path="brands" element={<ComingSoonPage title="Brands" />} />
-        <Route path="search" element={<ComingSoonPage title="Search" />} />
+        <Route path="search" lazy={() => import('@/pages/SearchPage')} />
         <Route path="cart" element={<ComingSoonPage title="Cart" />} />
         <Route path="wishlist" element={<ComingSoonPage title="Wishlist" />} />
         <Route path="checkout" element={<ComingSoonPage title="Checkout" />} />

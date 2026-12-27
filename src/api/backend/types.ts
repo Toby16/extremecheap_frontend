@@ -29,3 +29,11 @@ export interface RawListResponse {
   page: number;
   data: RawDevice[];
 }
+
+export interface RawSearchResponse {
+  status: boolean;
+  message: string;
+  device: string;
+  search_input: string;
+  results: RawDevice[];
+}

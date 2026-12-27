@@ -325,3 +325,19 @@ export interface CurrencyListResponse {
   updated_at: string;
   currencies: CurrencyInfo[];
 }
+
+export interface SearchSuggestions {
+  query: string;
+  products: ProductCard[];
+  brands: { slug: string; name: string }[];
+  categories: { slug: CategorySlug; name: string; count: number }[];
+  total: number;
+  trending: string[];
+}
+
+export interface SearchResults {
+  query: string;
+  items: ProductCard[]; // phones first, then laptops, then consoles, each in the backend's order
+  counts: { slug: CategorySlug; name: string; count: number }[]; // only device types with matches
+  total: number;
+}
