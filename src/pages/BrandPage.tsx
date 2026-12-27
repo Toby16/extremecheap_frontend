@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { isNotFound } from '@/api/client'
 import { catalogQueries } from '@/api/queries'
 import { BrandHeader, BrandHeaderSkeleton } from '@/components/catalog/BrandHeader'
-import { ProductExplorer } from '@/components/catalog/ProductExplorer'
+import { BrandProducts } from '@/components/catalog/BrandProducts'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { ErrorState } from '@/components/ui/states'
 import { CATEGORY_LABELS, type CategorySlug } from '@/lib/routes'
@@ -22,11 +22,10 @@ function BrandOverview({ brandSlug }: { brandSlug: string }) {
 
   if (brand.isError && isNotFound(brand.error)) return <NotFoundPage />
 
-  // The active tab comes from ?category=, and only counts if the brand really sells there.
-  const active: CategorySlug | undefined = brand.data?.categories.find((c) => c.slug === sp.get('category'))?.slug
-  const count = active
-    ? (brand.data?.categories.find((c) => c.slug === active)?.product_count ?? 0)
-    : (brand.data?.product_count ?? 0)
+  // The active tab comes from ?category=, and defaults to the brand's first category.
+  const categories = brand.data?.categories ?? []
+  const active: CategorySlug | undefined =
+    categories.find((c) => c.slug === sp.get('category'))?.slug ?? categories[0]?.slug
   const noun = active ? CATEGORY_LABELS[active].toLowerCase() : 'products'
 
   return (
@@ -48,15 +47,17 @@ function BrandOverview({ brandSlug }: { brandSlug: string }) {
 
       {brand.data && (
         <>
-          <BrandHeader brand={brand.data} count={count} />
+          <BrandHeader brand={brand.data} count={null} />
           <BrandTabs brand={brand.data} active={active} />
-          <ProductExplorer
-            category={active}
-            fixedBrand={brandSlug}
-            title={`${brand.data.name} ${noun}`}
-            noun={noun}
-            description={`Everything ${brand.data.name} in one place, with free delivery in 2 to 5 business days.`}
-          />
+          {active && (
+            <BrandProducts
+              key={active}
+              category={active}
+              brand={brandSlug}
+              title={`${brand.data.name} ${noun}`}
+              description={`Everything ${brand.data.name} in ${noun}, with free delivery in 2 to 5 business days.`}
+            />
+          )}
         </>
       )}
     </div>
@@ -67,38 +68,24 @@ function BrandTabs({ brand, active }: { brand: BrandDetail; active: CategorySlug
   // A brand that sells in one category has nothing to switch between.
   if (brand.categories.length < 2) return null
 
-  const tabs = [
-    { key: undefined, label: 'All', count: brand.product_count, search: '' },
-    ...brand.categories.map((c) => ({
-      key: c.slug,
-      label: c.name,
-      count: c.product_count,
-      search: `?category=${c.slug}`,
-    })),
-  ]
-
   return (
     <nav aria-label={`${brand.name} categories`} className="mt-4">
       <ul className="inline-flex rounded-full border border-line bg-card p-1">
-        {tabs.map((tab) => {
-          const on = tab.key === active
-          return (
-            <li key={tab.label}>
-              {/* Links to a new search string, so the filters reset when you switch category. */}
-              <Link
-                to={{ search: tab.search }}
-                preventScrollReset
-                aria-current={on ? 'page' : undefined}
-                className={[
-                  'block rounded-full px-4 py-2 text-label-lg transition duration-160 ease-standard',
-                  on ? 'bg-violet-container text-white' : 'text-muted hover:text-fg',
-                ].join(' ')}
-              >
-                {tab.label} <span className="tabular-nums opacity-70">({tab.count})</span>
-              </Link>
-            </li>
-          )
-        })}
+        {brand.categories.map((c) => (
+          <li key={c.slug}>
+            <Link
+              to={{ search: `?category=${c.slug}` }}
+              preventScrollReset
+              aria-current={c.slug === active ? 'page' : undefined}
+              className={[
+                'block rounded-full px-4 py-2 text-label-lg transition duration-160 ease-standard',
+                c.slug === active ? 'bg-violet-container text-white' : 'text-muted hover:text-fg',
+              ].join(' ')}
+            >
+              {c.name}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   )

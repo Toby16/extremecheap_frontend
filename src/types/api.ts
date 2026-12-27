@@ -11,7 +11,7 @@ export interface Category {
   name: string;
   image: string | null;
   brand_count: number;
-  product_count: number;
+  product_count: number | null;
   subcategories: Subcategory[];
 }
 
@@ -20,13 +20,13 @@ export interface Brand {
   name: string;
   note: string | null;
   logo_url: string | null;
-  product_count: number;
+  product_count: number | null;
 }
 
 export interface BrandCategorySummary {
   slug: CategorySlug;
   name: string;
-  product_count: number;
+  product_count: number | null;
 }
 
 export interface BrandDetail extends Brand {
@@ -61,7 +61,7 @@ export interface ProductCard {
   price: Money;
   compare_at_price: Money | null;
   discount: Discount | null;
-  rating: { average: number; count: number };
+  rating: { average: number; count: number } | null;
   badges: string[];
   in_stock: boolean;
   low_stock: boolean;
@@ -178,6 +178,7 @@ export interface ProductDetail {
   category_slug: CategorySlug;
   short_description: string;
   description_sections: DescriptionSection[];
+  features?: string[];
   highlights: HighlightStat[];
   images: ProductImage[];
   options: ProductOption[];
@@ -185,7 +186,7 @@ export interface ProductDetail {
   default_variant_id: string;
   specs: SpecGroup[];
   in_the_box: string[];
-  rating: RatingSummary;
+  rating: RatingSummary | null;
   discount: Discount | null;
   badges: string[];
   delivery_note: string;
@@ -302,4 +303,25 @@ export interface HomeReview {
   body: string;
   product_name: string;
   verified: boolean;
+}
+
+export interface BrandProductsPage {
+  items: ProductCard[];
+  page: number;
+  has_more: boolean;
+}
+
+export interface CurrencyInfo {
+  code: string;
+  name: string;
+  symbol: string;
+  kind: 'fiat' | 'crypto';
+  decimals: number;
+  display_decimals: number;
+}
+
+export interface CurrencyListResponse {
+  base: string;
+  updated_at: string;
+  currencies: CurrencyInfo[];
 }

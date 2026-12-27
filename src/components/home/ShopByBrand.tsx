@@ -99,7 +99,9 @@ function BrandTile({ brand, to }: { brand: Brand; to: string }) {
     >
       <BrandLogo brand={brand} />
       <span className="text-title-md">{brand.name}</span>
-      <span className="text-body-sm text-muted tabular-nums">{brand.product_count} models</span>
+            {brand.product_count !== null && (
+        <span className="text-body-sm text-muted tabular-nums">{brand.product_count} models</span>
+      )}
     </Link>
   )
 }

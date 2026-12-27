@@ -26,7 +26,9 @@ export function BrandCard({ brand, category, size = 'md' }: Props) {
       <span>
         <span className={`block ${large ? 'font-display text-title-lg' : 'text-title-md'}`}>{brand.name}</span>
         {brand.note && <span className="block text-body-sm text-subtle">{brand.note}</span>}
-        <span className="mt-0.5 block text-body-sm text-muted tabular-nums">{brand.product_count} models</span>
+               {brand.product_count !== null && (
+          <span className="mt-0.5 block text-body-sm text-muted tabular-nums">{brand.product_count} models</span>
+        )}
       </span>
     </Link>
   )

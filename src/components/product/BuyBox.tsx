@@ -66,11 +66,13 @@ export function BuyBox({ product, selection, variant, statusFor, onSelect }: Pro
       <p className="text-label-md uppercase text-primary">{product.brand.name}</p>
       <h1 className="mt-1 text-headline-lg">{product.full_name}</h1>
 
-      <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-body-sm hover:underline">
-        <Stars value={product.rating.average} />
-        <span className="font-semibold tabular-nums">{product.rating.average.toFixed(1)}</span>
-        <span className="text-muted tabular-nums">({product.rating.count} reviews)</span>
-      </a>
+            {product.rating && product.rating.count > 0 && (
+        <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-body-sm hover:underline">
+          <Stars value={product.rating.average} />
+          <span className="font-semibold tabular-nums">{product.rating.average.toFixed(1)}</span>
+          <span className="text-muted tabular-nums">({product.rating.count} reviews)</span>
+        </a>
+      )}
 
       <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-y border-line py-5">
         <span className="font-display text-display-md tabular-nums">{formatMoney(variant.price)}</span>

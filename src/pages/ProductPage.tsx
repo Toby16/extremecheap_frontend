@@ -62,7 +62,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
       </div>
 
       <ProductTabs product={product} />
-      <ReviewsSection slug={product.slug} rating={product.rating} />
+            {product.rating && product.rating.count > 0 && <ReviewsSection slug={product.slug} rating={product.rating} />}
       <SimilarProducts slug={product.slug} />
     </>
   )

@@ -10,4 +10,13 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'https://extremecheap.ghostroute.icu',
+        changeOrigin: true,
+        secure: true,
+      },
+    },
+  },
 });

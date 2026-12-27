@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { Check } from 'lucide-react'
 import type { ProductDetail } from '@/types/api'
 
-const TABS = [
+const ALL_TABS = [
   { id: 'description', label: 'Description' },
   { id: 'specs', label: 'Specifications' },
   { id: 'box', label: "What's in the box" },
@@ -11,23 +11,34 @@ const TABS = [
   { id: 'warranty', label: 'Warranty' },
 ] as const
 
-type TabId = (typeof TABS)[number]['id']
+type TabId = (typeof ALL_TABS)[number]['id']
+
+function visibleTabs(product: ProductDetail) {
+  return ALL_TABS.filter((t) => {
+    if (t.id === 'specs') return product.specs.length > 0 || (product.features?.length ?? 0) > 0
+    if (t.id === 'box') return product.in_the_box.length > 0
+    if (t.id === 'warranty') return product.warranty.trim() !== ''
+    return true
+  })
+}
 
 export function ProductTabs({ product }: { product: ProductDetail }) {
   const uid = useId()
-  const [active, setActive] = useState<TabId>('description')
+  const tabs = visibleTabs(product)
+  const [selected, setSelected] = useState<TabId>('description')
+  const active = tabs.some((t) => t.id === selected) ? selected : 'description'
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const i = TABS.findIndex((t) => t.id === active)
+    const i = tabs.findIndex((t) => t.id === active)
     let next = i
-    if (e.key === 'ArrowRight') next = (i + 1) % TABS.length
-    else if (e.key === 'ArrowLeft') next = (i - 1 + TABS.length) % TABS.length
+    if (e.key === 'ArrowRight') next = (i + 1) % tabs.length
+    else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length
     else if (e.key === 'Home') next = 0
-    else if (e.key === 'End') next = TABS.length - 1
+    else if (e.key === 'End') next = tabs.length - 1
     else return
     e.preventDefault()
-    setActive(TABS[next].id)
-    document.getElementById(`${uid}-tab-${TABS[next].id}`)?.focus()
+    setSelected(tabs[next].id)
+    document.getElementById(`${uid}-tab-${tabs[next].id}`)?.focus()
   }
 
   return (
@@ -36,9 +47,9 @@ export function ProductTabs({ product }: { product: ProductDetail }) {
         role="tablist"
         aria-label="Product information"
         onKeyDown={onKeyDown}
-        className="inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-card p-1"
+        className="scrollbar-styled inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-card p-1"
       >
-        {TABS.map((tab) => {
+        {tabs.map((tab) => {
           const on = tab.id === active
           return (
             <button
@@ -49,7 +60,7 @@ export function ProductTabs({ product }: { product: ProductDetail }) {
               aria-selected={on}
               aria-controls={`${uid}-panel`}
               tabIndex={on ? 0 : -1}
-              onClick={() => setActive(tab.id)}
+              onClick={() => setSelected(tab.id)}
               className={[
                 'shrink-0 rounded-full px-4 py-2 text-label-lg whitespace-nowrap transition duration-160 ease-standard',
                 on ? 'bg-violet-container text-white' : 'text-muted hover:text-fg',
@@ -82,6 +93,10 @@ export function ProductTabs({ product }: { product: ProductDetail }) {
 }
 
 function DescriptionPanel({ product }: { product: ProductDetail }) {
+  if (product.description_sections.length === 0 && product.highlights.length === 0) {
+    return <p className="rounded-xl border border-line bg-card p-6 text-body-md text-muted">Details for this device are coming soon.</p>
+  }
+
   return (
     <div className="space-y-6">
       {product.description_sections.map((s) => (
@@ -91,15 +106,17 @@ function DescriptionPanel({ product }: { product: ProductDetail }) {
           <p className="mt-3 max-w-2xl text-body-lg text-muted">{s.body}</p>
         </article>
       ))}
-      <ul className="grid gap-4 sm:grid-cols-3">
-        {product.highlights.map((h) => (
-          <li key={h.label} className="rounded-xl border border-line bg-card p-5">
-            <p className="font-display text-headline-md text-primary">{h.value}</p>
-            <p className="mt-1 text-title-md">{h.label}</p>
-            <p className="mt-1 text-body-sm text-muted">{h.text}</p>
-          </li>
-        ))}
-      </ul>
+      {product.highlights.length > 0 && (
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {product.highlights.map((h) => (
+            <li key={h.label} className="rounded-xl border border-line bg-card p-5">
+              <p className="font-display text-headline-md text-primary">{h.value}</p>
+              <p className="mt-1 text-title-md">{h.label}</p>
+              <p className="mt-1 text-body-sm text-muted">{h.text}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
@@ -107,6 +124,17 @@ function DescriptionPanel({ product }: { product: ProductDetail }) {
 function SpecsPanel({ product }: { product: ProductDetail }) {
   return (
     <div className="space-y-4">
+      {product.features && product.features.length > 0 && (
+        <ul className="grid gap-x-8 gap-y-3 rounded-xl border border-line bg-card p-6 sm:grid-cols-2">
+          {product.features.map((feature, i) => (
+            <li key={`${feature}-${i}`} className="flex items-start gap-3 text-body-md">
+              <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-secondary" />
+              {feature}
+            </li>
+          ))}
+        </ul>
+      )}
+
       {product.specs.map((group) => (
         <div key={group.group} className="overflow-hidden rounded-xl border border-line bg-card">
           <h3 className="border-b border-line bg-surface-2 px-5 py-3 text-title-md">{group.group}</h3>

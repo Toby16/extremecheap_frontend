@@ -1,6 +1,11 @@
+import axios from 'axios';
 import type { ApiErrorBody } from '@/types/api';
 
-const BASE = `${import.meta.env.VITE_API_URL ?? ''}/api/v1`;
+const http = axios.create({
+  baseURL: `${import.meta.env.VITE_API_URL ?? ''}${import.meta.env.VITE_API_PATH ?? '/api/v1'}`,
+  headers: { Accept: 'application/json' },
+  withCredentials: true, // for cookie sessions (guest cart) later
+});
 
 export class ApiError extends Error {
   status: number;
@@ -21,81 +26,76 @@ export class ApiError extends Error {
   }
 }
 
+/** The backend (FastAPI) sends errors as { detail: "text" } or { detail: [ ...validation problems ] }. */
+function detailMessage(detail: unknown): string | null {
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail))
+    return 'Some of the information sent was not valid.';
+  return null;
+}
+
+// Every failure becomes an ApiError (except cancelled requests, which are left alone on purpose).
+http.interceptors.response.use(undefined, (error: unknown) => {
+  if (axios.isCancel(error)) return Promise.reject(error);
+
+  if (axios.isAxiosError(error)) {
+    if (!error.response) {
+      return Promise.reject(
+        new ApiError(
+          0,
+          'NETWORK_ERROR',
+          'Could not reach the server. Check your connection.'
+        )
+      );
+    }
+    const { status, statusText, data } = error.response;
+    const body = (data ?? {}) as {
+      error?: ApiErrorBody['error'];
+      detail?: unknown;
+    };
+    return Promise.reject(
+      new ApiError(
+        status,
+        body.error?.code ?? `HTTP_${status}`,
+        body.error?.message ??
+          detailMessage(body.detail) ??
+          (statusText || `Request failed (${status})`),
+        body.error?.details ??
+          (Array.isArray(body.detail) ? body.detail : undefined)
+      )
+    );
+  }
+  return Promise.reject(error);
+});
+
 type QueryValue = string | number | boolean | string[] | null | undefined;
 type Query = Record<string, QueryValue>;
 
-function buildUrl(path: string, query?: Query) {
-  const params = new URLSearchParams();
+function toParams(query?: Query) {
+  const params: Record<string, string> = {};
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value === undefined || value === null || value === '') continue;
-    params.set(key, Array.isArray(value) ? value.join(',') : String(value));
+    params[key] = Array.isArray(value) ? value.join(',') : String(value);
   }
-  const qs = params.toString();
-  return `${BASE}${path}${qs ? `?${qs}` : ''}`;
+  return params;
 }
 
-interface RequestOptions {
-  query?: Query;
-  body?: unknown;
-  signal?: AbortSignal;
-}
-
-async function request<T>(
-  method: 'GET' | 'POST',
+export async function api<T>(
   path: string,
-  { query, body, signal }: RequestOptions = {}
-): Promise<T> {
-  const hasBody = body !== undefined;
-  let res: Response;
-  try {
-    res = await fetch(buildUrl(path, query), {
-      method,
-      headers: {
-        Accept: 'application/json',
-        ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
-      },
-      body: hasBody ? JSON.stringify(body) : undefined,
-      credentials: 'include', // for the cookie-based session later
-      signal,
-    });
-  } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') throw e;
-    throw new ApiError(
-      0,
-      'NETWORK_ERROR',
-      'Could not reach the server. Check your connection.'
-    );
-  }
-
-  if (!res.ok) {
-    let errorBody: Partial<ApiErrorBody> | null = null;
-    try {
-      errorBody = await res.json();
-    } catch {
-      /* response had no JSON body */
-    }
-    throw new ApiError(
-      res.status,
-      errorBody?.error?.code ?? 'UNKNOWN_ERROR',
-      errorBody?.error?.message ?? res.statusText,
-      errorBody?.error?.details
-    );
-  }
-
-  if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
+  { query, signal }: { query?: Query; signal?: AbortSignal } = {}
+) {
+  const res = await http.get<T>(path, { params: toParams(query), signal });
+  return res.status === 204 ? (undefined as T) : res.data;
 }
 
-export const api = <T>(
-  path: string,
-  options: Omit<RequestOptions, 'body'> = {}
-) => request<T>('GET', path, options);
-
-export const post = <T>(
+export async function post<T>(
   path: string,
   body?: unknown,
-  options: Omit<RequestOptions, 'body' | 'query'> = {}
-) => request<T>('POST', path, { ...options, body });
+  { signal }: { signal?: AbortSignal } = {}
+) {
+  const res = await http.post<T>(path, body, { signal });
+  return res.status === 204 ? (undefined as T) : res.data;
+}
 
 export const isNotFound = (error: unknown) =>
   error instanceof ApiError && error.status === 404;

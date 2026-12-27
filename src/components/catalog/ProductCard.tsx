@@ -66,7 +66,8 @@ export function ProductCard({ product, layout = 'grid', delivery = false, }: { p
             {name}
           </Link>
         </h3>
-
+        
+        {rating && rating.count > 0 && (
         <p className="mt-1 flex items-center gap-1 text-body-sm">
           <Star aria-hidden className="size-3.5 fill-current text-primary" />
           <span className="font-semibold tabular-nums">{rating.average.toFixed(1)}</span>
@@ -75,6 +76,7 @@ export function ProductCard({ product, layout = 'grid', delivery = false, }: { p
             Rated {rating.average.toFixed(1)} out of 5 from {rating.count} reviews
           </span>
         </p>
+          )}
 
         {low_stock && <p className="mt-1 text-label-md text-secondary">Only a few left</p>}
 

@@ -9,6 +9,7 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { ErrorState } from '@/components/ui/states'
 import { CATEGORY_LABELS, isCategorySlug, type CategorySlug } from '@/lib/routes'
 import { Component as NotFoundPage } from './NotFoundPage'
+import { BrandProducts } from '@/components/catalog/BrandProducts'
 
 export function Component() {
   const { category, brandSlug } = useParams()
@@ -48,11 +49,10 @@ function BrandInCategory({ category, brandSlug }: { category: CategorySlug; bran
         <>
           <BrandHeader brand={brand.data} count={inCategory.product_count} />
           <BrandSwitcher category={category} current={brandSlug} />
-          <ProductExplorer
+                    <BrandProducts
             category={category}
-            fixedBrand={brandSlug}
+            brand={brandSlug}
             title={`${brand.data.name} ${noun}`}
-            noun={noun}
             description={`Every ${brand.data.name} ${noun.replace(/s$/, '')} we stock, with free delivery in 2 to 5 business days.`}
           />
         </>

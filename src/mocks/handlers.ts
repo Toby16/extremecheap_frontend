@@ -14,12 +14,27 @@ import {
 import { parseProductQuery, queryProducts } from './data/productQuery';
 import { apiError, gate, getMockMode, maybeEmpty } from './mode';
 import { homeResponse } from './data/home';
+import {
+  convertMoneyDeep,
+  currencyList,
+  requestedCurrency,
+} from './data/currency';
 
 // The leading * matches any origin, so this still works if VITE_API_URL is set.
 export const handlers = [
-  http.get('*/api/v1/home', async () => {
+  http.get('*/api/v1/currencies', async () => {
     const failed = await gate();
     if (failed) return failed;
+    return HttpResponse.json(currencyList());
+  }),
+
+  http.get('*/api/v1/home', async ({ request }) => {
+    const failed = await gate();
+    if (failed) return failed;
+    const currency = requestedCurrency(request);
+    if (!currency)
+      return apiError(400, 'INVALID_CURRENCY', 'Unsupported currency.');
+
     const home = homeResponse();
     if (getMockMode() === 'empty') {
       return HttpResponse.json({
@@ -33,7 +48,7 @@ export const handlers = [
         reviews: [],
       });
     }
-    return HttpResponse.json(home);
+    return HttpResponse.json(convertMoneyDeep(home, currency));
   }),
 
   http.post('*/api/v1/newsletter', async ({ request }) => {
@@ -102,6 +117,9 @@ export const handlers = [
     if (category && !isCategorySlug(category)) {
       return apiError(400, 'INVALID_CATEGORY', 'Unknown category.');
     }
+    const currency = requestedCurrency(request);
+    if (!currency)
+      return apiError(400, 'INVALID_CURRENCY', 'Unsupported currency.');
 
     const result = queryProducts(parseProductQuery(sp));
     if (getMockMode() === 'empty') {
@@ -114,14 +132,19 @@ export const handlers = [
         price_range: null,
       });
     }
-    return HttpResponse.json(result);
+    // price_range stays in USD: the price filter always works in the base currency.
+    return HttpResponse.json(convertMoneyDeep(result, currency));
   }),
-  http.get('*/api/v1/products/:slug/related', async ({ params }) => {
+
+  http.get('*/api/v1/products/:slug/related', async ({ params, request }) => {
     const failed = await gate();
     if (failed) return failed;
+    const currency = requestedCurrency(request);
+    if (!currency)
+      return apiError(400, 'INVALID_CURRENCY', 'Unsupported currency.');
     const items = relatedProducts(String(params.slug));
     if (!items) return apiError(404, 'NOT_FOUND', 'Product not found.');
-    return HttpResponse.json(items);
+    return HttpResponse.json(convertMoneyDeep(items, currency));
   }),
 
   http.get('*/api/v1/products/:slug/reviews', async ({ params, request }) => {
@@ -138,11 +161,14 @@ export const handlers = [
     return HttpResponse.json(result);
   }),
 
-  http.get('*/api/v1/products/:slug', async ({ params }) => {
+  http.get('*/api/v1/products/:slug', async ({ params, request }) => {
     const failed = await gate();
     if (failed) return failed;
+    const currency = requestedCurrency(request);
+    if (!currency)
+      return apiError(400, 'INVALID_CURRENCY', 'Unsupported currency.');
     const product = productDetail(String(params.slug));
     if (!product) return apiError(404, 'NOT_FOUND', 'Product not found.');
-    return HttpResponse.json(product);
+    return HttpResponse.json(convertMoneyDeep(product, currency));
   }),
 ];
