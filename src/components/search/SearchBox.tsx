@@ -9,6 +9,7 @@ import { formatMoney } from '@/lib/format'
 import { addRecentSearch, clearRecentSearches, getRecentSearches } from '@/lib/recentSearches'
 import { SCOPES, scopeForLocation, scopeLabel, searchUrl, type SearchScope } from '@/lib/searchScope'
 import { Highlight } from './Highlight'
+import { useMoney } from '@/hooks/useMoney'
 
 type Variant = 'header' | 'hero' | 'page'
 
@@ -44,6 +45,7 @@ interface Props {
 }
 
 export function SearchBox({ variant, initialQuery = '', focusOnMount = false }: Props) {
+  const fmt = useMoney()
   const navigate = useNavigate()
   const location = useLocation()
   const uid = useId()
@@ -127,7 +129,7 @@ export function SearchBox({ variant, initialQuery = '', focusOnMount = false }: 
       })
     }
     return out
-  }, [term, data, recent, scope])
+  }, [term, data, recent, scope, fmt])
 
   const activeIndex = active < options.length ? active : -1
 

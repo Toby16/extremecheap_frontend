@@ -1,5 +1,6 @@
 import type { Money } from '@/types/api';
-import { getCurrencyInfo } from './currency';
+import { getCurrency, getCurrencyInfo } from './currency';
+import { convertMoney } from './rates';
 
 const formatters = new Map<number, Intl.NumberFormat>();
 
@@ -15,7 +16,8 @@ function numberFormat(digits: number) {
   return formatter;
 }
 
-export function formatMoney({ amount, currency }: Money) {
+export function formatMoney(money: Money, target: string = getCurrency()) {
+  const { amount, currency } = convertMoney(money, target);
   const info = getCurrencyInfo(currency);
   const value = amount / 10 ** info.decimals;
   const places = info.display_decimals;

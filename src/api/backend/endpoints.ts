@@ -5,6 +5,8 @@ import type {
   RawCategoriesResponse,
   RawDevice,
   RawListResponse,
+  RawPricing,
+  RawPricingsResponse,
   RawSearchResponse,
 } from './types';
 
@@ -127,4 +129,46 @@ export function searchDevices(
   searchCache.set(key, { at: Date.now(), promise });
   promise.catch(() => searchCache.delete(key));
   return promise;
+}
+
+/** One device's prices in every currency. The ratios between them are the exchange rates. */
+export async function fetchReferencePricings(): Promise<
+  Record<string, RawPricing>
+> {
+  const categories = await fetchRawCategories();
+  const brands = (categories.phones ?? [])
+    .flatMap((entry) => Object.keys(entry))
+    .slice(0, 3);
+  let lastError: unknown = new ApiError(
+    0,
+    'NO_RATES',
+    'Exchange rates are not available right now.'
+  );
+
+  for (const brand of brands) {
+    try {
+      const page = await fetchDevicePage('phones', brand, 1);
+      // The most expensive device gives the most precise rates (more digits to work with).
+      const best = page.items
+        .map((d) => ({
+          d,
+          gbp: Number(
+            String(d.device_pricings?.GBP?.[2] ?? '').replace(/,/g, '')
+          ),
+        }))
+        .filter((x) => Number.isFinite(x.gbp) && x.gbp > 0)
+        .sort((a, b) => b.gbp - a.gbp)[0];
+      if (!best) continue;
+
+      const res = await post<RawPricingsResponse>('/device/pricings', {
+        device: 'phones',
+        device_category: brand,
+        device_model: best.d.device_model,
+      });
+      if (res.device_pricings) return res.device_pricings;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
 }

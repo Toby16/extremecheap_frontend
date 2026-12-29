@@ -5,6 +5,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { SearchBox } from '@/components/search/SearchBox'
 import { useTheme } from '@/hooks/useTheme'
 import { iconButtonClass } from '@/lib/styles'
+import { CurrencyPicker } from './CurrencyPicker'
 
 const NAV = [
   { to: '/phones', label: 'Phones' },
@@ -45,6 +46,7 @@ export function Header() {
         </div>
 
         <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <CurrencyPicker/>
           <Link to="/track-order" className="mr-1 hidden items-center gap-1.5 text-label-lg text-muted hover:text-fg xl:flex">
             <Package aria-hidden className="size-4" />
             Track Order

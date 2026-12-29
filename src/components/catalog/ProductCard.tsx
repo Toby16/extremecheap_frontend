@@ -1,13 +1,14 @@
 import { Link } from 'react-router'
 import { Star, Truck } from 'lucide-react'
 import type { ProductCard as ProductCardData } from '@/types/api'
-import { formatMoney } from '@/lib/format'
+import { useMoney } from '@/hooks/useMoney'
 import { Skeleton } from '@/components/ui/Skeleton'
 
 
 export type CardLayout = 'grid' | 'row'
 
 export function ProductCard({ product, layout = 'grid', delivery = false, }: { product: ProductCardData; layout?: CardLayout, delivery?: boolean }) {
+  const fmt = useMoney()
   const { slug, name, brand, image, hover_image, price, compare_at_price, discount, rating, in_stock, low_stock } =
     product
   const row = layout === 'row'
@@ -88,11 +89,11 @@ export function ProductCard({ product, layout = 'grid', delivery = false, }: { p
         )}
 
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2 border-t border-line pt-4">
-          <span className="font-display text-title-lg font-bold tabular-nums">{formatMoney(price)}</span>
+          <span className="font-display text-title-lg font-bold tabular-nums">{fmt(price)}</span>
           {compare_at_price && (
             <s className="text-body-sm text-subtle tabular-nums">
               <span className="sr-only">Was </span>
-              {formatMoney(compare_at_price)}
+              {fmt(compare_at_price)}
             </s>
           )}
         </div>

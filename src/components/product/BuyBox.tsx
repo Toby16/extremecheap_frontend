@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Share2, Truck } from 'lucide-react'
 import type { ProductDetail, ProductVariant, StockStatus } from '@/types/api'
-import { formatMoney } from '@/lib/format'
+import { useMoney } from '@/hooks/useMoney'
 import { useInView } from '@/hooks/useInView'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { Stars } from '@/components/ui/Stars'
@@ -28,6 +28,7 @@ const primary =
   'hover:-translate-y-0.5 hover:shadow-lift active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none'
 
 export function BuyBox({ product, selection, variant, statusFor, onSelect }: Props) {
+  const fmt = useMoney()
   const [quantity, setQuantity] = useState(1)
   const [notice, setNotice] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -75,15 +76,15 @@ export function BuyBox({ product, selection, variant, statusFor, onSelect }: Pro
       )}
 
       <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-y border-line py-5">
-        <span className="font-display text-display-md tabular-nums">{formatMoney(variant.price)}</span>
+        <span className="font-display text-display-md tabular-nums">{fmt(variant.price)}</span>
         {compare && (
           <>
             <s className="text-body-lg text-subtle tabular-nums">
               <span className="sr-only">Was </span>
-              {formatMoney(compare)}
+              {fmt(compare)}
             </s>
             <span className="rounded-full bg-coral px-2.5 py-1 text-label-md text-white tabular-nums">-{percent}%</span>
-            <span className="text-label-lg text-deal tabular-nums">You save {formatMoney({ amount: save, currency: compare.currency })}</span>
+            <span className="text-label-lg text-deal tabular-nums">You save {fmt({ amount: save, currency: compare.currency })}</span>
           </>
         )}
       </div>
@@ -195,7 +196,7 @@ export function BuyBox({ product, selection, variant, statusFor, onSelect }: Pro
           >
             <div className="min-w-0 flex-1">
               <p className="truncate text-label-md text-muted">{product.full_name}</p>
-              <p className="font-display text-title-lg tabular-nums">{formatMoney(variant.price)}</p>
+              <p className="font-display text-title-lg tabular-nums">{fmt(variant.price)}</p>
             </div>
             <button type="button" disabled={soldOut} onClick={addToCart} className={primary}>
               {soldOut ? 'Sold out' : 'Add to cart'}

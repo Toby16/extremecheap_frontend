@@ -4,19 +4,12 @@ import type { CurrencyInfo } from '@/types/api';
 export const BASE_CURRENCY = 'GBP';
 const STORAGE_KEY = 'currency';
 
-const FALLBACK: CurrencyInfo[] = [
+// decimals: precision of Money.amount (minor units). display_decimals: how many to show.
+export const KNOWN_CURRENCIES: CurrencyInfo[] = [
   {
     code: 'GBP',
     name: 'Pound sterling',
     symbol: '£',
-    kind: 'fiat',
-    decimals: 2,
-    display_decimals: 2,
-  },
-  {
-    code: 'USD',
-    name: 'US dollar',
-    symbol: '$',
     kind: 'fiat',
     decimals: 2,
     display_decimals: 2,
@@ -48,14 +41,22 @@ const FALLBACK: CurrencyInfo[] = [
   {
     code: 'BTC',
     name: 'Bitcoin',
-    symbol: '₿',
+    symbol: 'BTC',
     kind: 'crypto',
     decimals: 8,
     display_decimals: 6,
   },
   {
+    code: 'ETH',
+    name: 'Ethereum',
+    symbol: 'ETH',
+    kind: 'crypto',
+    decimals: 8,
+    display_decimals: 4,
+  },
+  {
     code: 'USDT',
-    name: 'Tether',
+    name: 'Tether (USDT)',
     symbol: 'USDT',
     kind: 'crypto',
     decimals: 6,
@@ -63,7 +64,7 @@ const FALLBACK: CurrencyInfo[] = [
   },
   {
     code: 'USDC',
-    name: 'USD Coin',
+    name: 'USD Coin (USDC)',
     symbol: 'USDC',
     kind: 'crypto',
     decimals: 6,
@@ -71,16 +72,85 @@ const FALLBACK: CurrencyInfo[] = [
   },
   {
     code: 'TRX',
-    name: 'TRON',
+    name: 'TRON (TRX)',
     symbol: 'TRX',
     kind: 'crypto',
     decimals: 6,
     display_decimals: 2,
   },
+  {
+    code: 'BNB',
+    name: 'BNB (Binance Coin)',
+    symbol: 'BNB',
+    kind: 'crypto',
+    decimals: 8,
+    display_decimals: 4,
+  },
+  {
+    code: 'SOL',
+    name: 'Solana',
+    symbol: 'SOL',
+    kind: 'crypto',
+    decimals: 8,
+    display_decimals: 3,
+  },
+  {
+    code: 'XRP',
+    name: 'XRP (Ripple)',
+    symbol: 'XRP',
+    kind: 'crypto',
+    decimals: 6,
+    display_decimals: 2,
+  },
+  {
+    code: 'DOGE',
+    name: 'Dogecoin',
+    symbol: 'DOGE',
+    kind: 'crypto',
+    decimals: 8,
+    display_decimals: 2,
+  },
+  {
+    code: 'XMR',
+    name: 'Monero',
+    symbol: 'XMR',
+    kind: 'crypto',
+    decimals: 8,
+    display_decimals: 3,
+  },
+  {
+    code: 'DASH',
+    name: 'Dash',
+    symbol: 'DASH',
+    kind: 'crypto',
+    decimals: 8,
+    display_decimals: 3,
+  },
+  {
+    code: 'LTC',
+    name: 'Litecoin',
+    symbol: 'LTC',
+    kind: 'crypto',
+    decimals: 8,
+    display_decimals: 3,
+  },
+];
+
+/** The currencies shoppers can pick. A currency also needs a rate from the backend to show up. */
+export const OFFERED_CURRENCIES = [
+  'GBP',
+  'USD',
+  'EUR',
+  'NGN',
+  'BTC',
+  'ETH',
+  'USDT',
+  'USDC',
+  'TRX',
 ];
 
 const registry = new Map<string, CurrencyInfo>(
-  FALLBACK.map((c) => [c.code, c])
+  KNOWN_CURRENCIES.map((c) => [c.code, c])
 );
 
 export function registerCurrencies(list: CurrencyInfo[]) {

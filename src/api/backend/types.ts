@@ -37,3 +37,10 @@ export interface RawSearchResponse {
   search_input: string;
   results: RawDevice[];
 }
+
+export interface RawPricingsResponse {
+  status_code: number;
+  message: string;
+  device_brand_name: string;
+  device_pricings: Record<string, RawPricing>;
+}
