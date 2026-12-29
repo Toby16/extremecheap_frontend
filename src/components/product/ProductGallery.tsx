@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, ChevronRight, Expand } from 'lucide-react'
 import type { ProductImage } from '@/types/api'
 import { Lightbox } from './Lightbox'
+import { ThumbnailStrip } from './ThumbnailStrip'
 
 interface Props {
   images: ProductImage[]
@@ -96,23 +97,7 @@ export function ProductGallery({ images, resetKey }: Props) {
         <p className="mt-2 hidden text-center text-body-sm text-muted sm:block">Hover to zoom, click to enlarge</p>
       </div>
 
-      <ul aria-label="Product images" className="order-2 flex gap-3 overflow-x-auto pb-1 lg:order-1 lg:flex-col lg:overflow-visible lg:pb-0">
-        {images.map((img, i) => (
-          <li key={img.id} className="shrink-0">
-            <button
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={`Show image ${i + 1} of ${count}`}
-              aria-current={i === safeIndex}
-              className={`block size-16 overflow-hidden rounded-lg border bg-surface-2 transition duration-160 ease-standard sm:size-20 ${
-                i === safeIndex ? 'border-primary ring-1 ring-primary' : 'border-line opacity-70 hover:opacity-100'
-              }`}
-            >
-              <img src={img.url} alt="" loading="lazy" className="size-full object-contain p-1.5" />
-            </button>
-          </li>
-        ))}
-      </ul>
+     <ThumbnailStrip images={images} index={safeIndex} onSelect={setIndex} />
 
       <Lightbox images={images} index={safeIndex} open={lightboxOpen} onClose={() => setLightboxOpen(false)} onChange={setIndex} />
     </div>

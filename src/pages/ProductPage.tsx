@@ -54,7 +54,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
         ]}
       />
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <ProductGallery images={images} resetKey={colour ?? 'default'} />
         </div>
@@ -71,6 +71,8 @@ function ProductContent({ product }: { product: ProductDetail }) {
 function SimilarProducts({ slug }: { slug: string }) {
   const { data, isPending } = useQuery(catalogQueries.related(slug))
 
+  if (!data?.length) return null
+  
   return (
     <section aria-labelledby="similar-heading" className="mt-16">
       <h2 id="similar-heading" className="text-headline-lg">

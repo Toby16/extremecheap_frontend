@@ -15,16 +15,20 @@ import type {
 import {
   fetchDevicePage,
   fetchRawCategories,
+  fetchReferencePricings,
   findDevice,
 } from './backend/endpoints';
 import {
   brandsOf,
   parseDeviceSlug,
+  ratesFromPricings,
   toBrandDetail,
   toCategories,
   toProductCard,
   toProductDetail,
 } from './backend/mappers';
+import { KNOWN_CURRENCIES, OFFERED_CURRENCIES } from '@/lib/currency';
+import { hasRate, setRates } from '@/lib/rates';
 import { ApiError } from './client';
 
 // Adapter over the real backend. Each function keeps the signature the screens already use.
@@ -139,5 +143,21 @@ export async function getHome(_signal?: AbortSignal): Promise<HomeResponse> {
 export async function getCurrencies(
   _signal?: AbortSignal
 ): Promise<CurrencyListResponse> {
-  throw unavailable();
+  const rates = ratesFromPricings(await fetchReferencePricings());
+  if (Object.keys(rates).length === 0) {
+    throw new ApiError(
+      0,
+      'NO_RATES',
+      'Exchange rates are not available right now.'
+    );
+  }
+  setRates(rates);
+
+  return {
+    base: 'GBP',
+    updated_at: new Date().toISOString(), // the backend sends no timestamp, so this is when we fetched them
+    currencies: KNOWN_CURRENCIES.filter(
+      (c) => OFFERED_CURRENCIES.includes(c.code) && hasRate(c.code)
+    ),
+  };
 }

@@ -13,7 +13,7 @@ import type {
   ProductCard,
   ProductDetail,
 } from '@/types/api';
-import type { RawCategories, RawDevice } from './types';
+import type { RawCategories, RawDevice, RawPricing } from './types';
 
 const CURRENCY = 'GBP'; // the backend prices everything in pounds for now
 
@@ -326,4 +326,22 @@ export function toProductDetail(
     delivery_note: 'Free delivery · Arrives in 2 to 5 business days',
     warranty: '',
   };
+}
+
+/** Works out each currency's rate from one device's prices: its price in a currency divided by its price in pounds. */
+export function ratesFromPricings(
+  pricings: Record<string, RawPricing>
+): Record<string, number> {
+  const parse = (value: unknown) =>
+    Number(String(value ?? '').replace(/,/g, ''));
+  const base = parse(pricings.GBP?.[2]);
+  if (!Number.isFinite(base) || base <= 0) return {};
+
+  const rates: Record<string, number> = { GBP: 1 };
+  for (const [code, entry] of Object.entries(pricings)) {
+    const amount = parse(entry?.[2]);
+    if (code !== 'GBP' && Number.isFinite(amount) && amount > 0)
+      rates[code] = amount / base;
+  }
+  return rates;
 }
