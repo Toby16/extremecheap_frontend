@@ -85,7 +85,7 @@ export function ThumbnailStrip({ images, index, onSelect }: Props) {
         ref={listRef}
         onScroll={measure}
         aria-label="Product images"
-        className="relative flex min-w-0 gap-3 overflow-x-auto p-0.5 [scrollbar-width:none] lg:max-h-[28.25rem] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto [&::-webkit-scrollbar]:hidden"
+        className="relative flex min-w-0 gap-3 overflow-x-auto p-0.5 scrollbar-none lg:max-h-113 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto [&::-webkit-scrollbar]:hidden"
       >
         {images.map((img, i) => (
           <li key={img.id} className="shrink-0">

@@ -8,12 +8,20 @@ function initials(name: string) {
 }
 
 export function BrandLogo({ brand, size = 'md' }: { brand: Brand; size?: Size }) {
-  const box = size === 'lg' ? 'size-20' : 'size-14'
+  const box = size === 'lg' ? 'size-20' : 'size-16'
 
-  // Real logos plug in through logo_url with no layout change.
   if (brand.logo_url) {
-    return <img src={brand.logo_url} alt="" loading="lazy" className={`${box} object-contain`} />
-  }
+  return (
+   <span className={`grid ${box} shrink-0 place-items-center rounded-lg bg-white`}>
+  <img
+    src={brand.logo_url}
+    alt={`${brand.name} logo`}
+    loading="lazy"
+    className="h-full w-full object-contain"
+  />
+</span>
+  )
+}
 
   return (
     <span

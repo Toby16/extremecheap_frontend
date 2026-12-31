@@ -341,3 +341,11 @@ export interface SearchResults {
   counts: { slug: CategorySlug; name: string; count: number }[]; // only device types with matches
   total: number;
 }
+
+export interface User {
+  username: string | null;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+}

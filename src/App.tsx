@@ -4,6 +4,7 @@
   import ComingSoonPage from '@/pages/ComingSoonPage'
   import { ApiError } from '@/api/client'
   import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { RequireAuth } from './components/auth/RequireAuth'
 
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -26,6 +27,13 @@
         <Route path="wishlist" element={<ComingSoonPage title="Wishlist" />} />
         <Route path="checkout" element={<ComingSoonPage title="Checkout" />} />
         <Route path="track-order" element={<ComingSoonPage title="Track your order" />} />
+
+         <Route path="login" lazy={() => import('@/pages/LoginPage')} />
+      <Route path="signup" lazy={() => import('@/pages/SignupPage')} />
+      <Route path="activate" lazy={() => import('@/pages/ActivatePage')} />
+      <Route element={<RequireAuth />}>
+        <Route path="account" lazy={() => import('@/pages/AccountPage')} />
+      </Route>
 
         <Route path="brands/:brandSlug" lazy={() => import('@/pages/BrandPage')} />
         <Route path=":category" lazy={() => import('@/pages/CategoryPage')} />

@@ -61,15 +61,10 @@ export function fetchDevicePage(
       hasMore: (res.data?.length ?? 0) >= PAGE_SIZE,
     }))
     .catch((error: unknown): DevicePage => {
-      // The backend answers 400 for an unknown brand, and (probably) for a page past the end.
-      if (error instanceof ApiError && error.status === 400) {
-        if (page > 1) return { items: [], page, hasMore: false };
-        throw new ApiError(
-          404,
-          'NOT_FOUND',
-          'We could not find that brand in this category.'
-        );
-      }
+      // The backend answers 400 ("invalid category/not found") when a brand has no devices yet,
+      // or when the page is past the end. Either way there is simply nothing to show.
+      if (error instanceof ApiError && error.status === 400)
+        return { items: [], page, hasMore: false };
       throw error;
     });
 

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { clearAuthToken, getAuthToken } from '@/lib/authToken';
 import type { ApiErrorBody } from '@/types/api';
 
 const http = axios.create({
@@ -34,7 +35,12 @@ function detailMessage(detail: unknown): string | null {
   return null;
 }
 
-// Every failure becomes an ApiError (except cancelled requests, which are left alone on purpose).
+http.interceptors.request.use((config) => {
+  const token = getAuthToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
 http.interceptors.response.use(undefined, (error: unknown) => {
   if (axios.isCancel(error)) return Promise.reject(error);
 
@@ -49,6 +55,8 @@ http.interceptors.response.use(undefined, (error: unknown) => {
       );
     }
     const { status, statusText, data } = error.response;
+
+    if (status === 401 && getAuthToken()) clearAuthToken();
     const body = (data ?? {}) as {
       error?: ApiErrorBody['error'];
       detail?: unknown;

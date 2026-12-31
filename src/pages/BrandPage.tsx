@@ -51,6 +51,7 @@ function BrandOverview({ brandSlug }: { brandSlug: string }) {
           <BrandTabs brand={brand.data} active={active} />
           {active && (
             <BrandProducts
+            brandName={brand.data.name}
               key={active}
               category={active}
               brand={brandSlug}

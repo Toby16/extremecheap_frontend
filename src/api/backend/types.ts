@@ -44,3 +44,29 @@ export interface RawPricingsResponse {
   device_brand_name: string;
   device_pricings: Record<string, RawPricing>;
 }
+
+export interface RawSignupResponse {
+  statusCode?: number;
+  message?: string;
+  email?: string;
+  username?: string;
+}
+
+export interface RawLoginResponse {
+  statusCode?: number;
+  message?: string;
+  token?: string;
+}
+
+export interface RawActivationRequestResponse {
+  statusCode?: number;
+  message?: string;
+  verification_url?: string;
+  qr_code?: string;
+}
+
+export interface RawVerifyResponse {
+  statusCode?: number;
+  message?: string;
+  token?: string; // not used: we only treat this as "the account is now active"
+}

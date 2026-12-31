@@ -6,6 +6,7 @@ import { SearchBox } from '@/components/search/SearchBox'
 import { useTheme } from '@/hooks/useTheme'
 import { iconButtonClass } from '@/lib/styles'
 import { CurrencyPicker } from './CurrencyPicker'
+import { AccountMenu } from './AccountMenu'
 
 const NAV = [
   { to: '/phones', label: 'Phones' },
@@ -28,7 +29,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-7xl items-center gap-6 px-4 sm:px-8">
+      <div className="mx-auto flex h-20 max-w-7xl items-center gap-3 sm:gap-6 px-4 sm:px-8">
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <img src={theme === 'dark' ? '/logo-dark.png' : '/logo-light.png'} alt="logo" width={80} />
         </Link>
@@ -54,12 +55,15 @@ export function Header() {
           <Link to="/search" aria-label="Search" className={`${iconButtonClass} md:hidden`}>
             <Search aria-hidden className="size-4" />
           </Link>
-          <Link to="/wishlist" aria-label="Wishlist" className={iconButtonClass}>
-            <Heart aria-hidden className="size-4" />
-          </Link>
+                    <span className="hidden sm:contents">
+            <Link to="/wishlist" aria-label="Wishlist" className={iconButtonClass}>
+              <Heart aria-hidden className="size-4" />
+            </Link>
+          </span>
           <Link to="/cart" aria-label="Cart" className={iconButtonClass}>
             <ShoppingBag aria-hidden className="size-4" />
           </Link>
+          <AccountMenu/>
           <IconButton label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggle}>
             {theme === 'dark' ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
           </IconButton>
