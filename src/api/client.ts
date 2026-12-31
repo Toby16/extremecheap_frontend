@@ -5,7 +5,14 @@ import type { ApiErrorBody } from '@/types/api';
 const http = axios.create({
   baseURL: `${import.meta.env.VITE_API_URL ?? ''}${import.meta.env.VITE_API_PATH ?? '/api/v1'}`,
   headers: { Accept: 'application/json' },
-  withCredentials: true, // for cookie sessions (guest cart) later
+  withCredentials: true,
+});
+
+// Send the login token with every request.
+http.interceptors.request.use((config) => {
+  const token = getAuthToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
 });
 
 export class ApiError extends Error {
@@ -35,12 +42,7 @@ function detailMessage(detail: unknown): string | null {
   return null;
 }
 
-http.interceptors.request.use((config) => {
-  const token = getAuthToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
-
+// Every failure becomes an ApiError (except cancelled requests, which are left alone on purpose).
 http.interceptors.response.use(undefined, (error: unknown) => {
   if (axios.isCancel(error)) return Promise.reject(error);
 
@@ -56,7 +58,9 @@ http.interceptors.response.use(undefined, (error: unknown) => {
     }
     const { status, statusText, data } = error.response;
 
+    // The token expired or was rejected: log the shopper out. (A wrong password has no token, so it is not affected.)
     if (status === 401 && getAuthToken()) clearAuthToken();
+
     const body = (data ?? {}) as {
       error?: ApiErrorBody['error'];
       detail?: unknown;
@@ -102,6 +106,14 @@ export async function post<T>(
   { signal }: { signal?: AbortSignal } = {}
 ) {
   const res = await http.post<T>(path, body, { signal });
+  return res.status === 204 ? (undefined as T) : res.data;
+}
+
+export async function del<T>(
+  path: string,
+  { signal }: { signal?: AbortSignal } = {}
+) {
+  const res = await http.delete<T>(path, { signal });
   return res.status === 204 ? (undefined as T) : res.data;
 }
 

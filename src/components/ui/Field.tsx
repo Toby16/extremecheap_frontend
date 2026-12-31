@@ -1,11 +1,18 @@
 import { useId, useState, type ComponentProps, type ReactNode } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
+import { ChevronDown, Eye, EyeOff } from 'lucide-react'
 
 interface FieldProps extends Omit<ComponentProps<'input'>, 'id' | 'className'> {
   label: string
   error?: string | null
   hint?: string
   trailing?: ReactNode
+}
+
+interface SelectFieldProps extends Omit<ComponentProps<'select'>, 'id' | 'className'> {
+  label: string
+  error?: string | null
+  hint?: string
+  children: ReactNode
 }
 
 export function Field({ label, error, hint, trailing, ...input }: FieldProps) {
@@ -61,5 +68,41 @@ export function PasswordField(props: Omit<FieldProps, 'type' | 'trailing'>) {
         </button>
       }
     />
+  )
+}
+
+export function SelectField({ label, error, hint, children, ...select }: SelectFieldProps) {
+  const id = useId()
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
+
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-label-lg">
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          {...select}
+          className={`h-12 w-full cursor-pointer appearance-none rounded-md border bg-bg pr-10 pl-4 text-body-md ${
+            error ? 'border-deal' : 'border-line'
+          }`}
+        >
+          {children}
+        </select>
+        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-subtle" />
+      </div>
+      {error ? (
+        <p id={`${id}-error`} className="mt-1.5 text-body-sm text-deal">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="mt-1.5 text-body-sm text-muted">
+          {hint}
+        </p>
+      ) : null}
+    </div>
   )
 }

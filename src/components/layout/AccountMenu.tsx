@@ -3,13 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { LogOut, User as UserIcon, UserRound } from 'lucide-react'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useAuth } from '@/hooks/useAuth'
-import type { User } from '@/types/api'
-
-function initials(user: User | null) {
-  const letters = [user?.firstName, user?.lastName].map((n) => n?.charAt(0)).filter(Boolean)
-  if (letters.length > 0) return letters.join('').toUpperCase()
-  return user?.username?.slice(0, 2).toUpperCase() ?? null
-}
+import { Avatar } from '@/components/ui/Avatar'
 
 export function AccountMenu() {
   const { status, user, isLoadingUser, logout } = useAuth()
@@ -50,7 +44,7 @@ export function AccountMenu() {
   if (isLoadingUser) return <Skeleton className="size-10 rounded-full" />
 
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.username || 'My account'
-  const letters = initials(user)
+
 
   return (
     <div
@@ -70,9 +64,9 @@ export function AccountMenu() {
         aria-controls={panelId}
         aria-label="Account menu"
         onClick={() => setOpen((v) => !v)}
-        className="grid size-10 place-items-center rounded-full bg-violet-container text-label-md text-white transition duration-160 ease-standard hover:-translate-y-0.5 hover:shadow-lift active:scale-95"
+                className="rounded-full transition duration-160 ease-standard hover:-translate-y-0.5 hover:shadow-lift active:scale-95"
       >
-        {letters ?? <UserRound aria-hidden className="size-4" />}
+        <Avatar user={user} />
       </button>
 
       {open && (
@@ -94,10 +88,10 @@ export function AccountMenu() {
           </Link>
           <button
             type="button"
-            onClick={() => {
+                        onClick={async () => {
               setOpen(false)
+              await navigate('/')
               logout()
-              navigate('/')
             }}
             className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-label-lg transition-colors duration-160 ease-standard hover:bg-surface-2"
           >

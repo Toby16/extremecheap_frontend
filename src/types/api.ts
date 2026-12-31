@@ -348,4 +348,13 @@ export interface User {
   firstName: string | null;
   lastName: string | null;
   phone: string | null;
+  countryCode: string | null;
+  phoneNumber: string | null;
+  country: string | null;
+  state: string | null;
+  city: string | null;
+  address: string | null;
+  postalCode: string | null;
+  photoId: number | null;
+  photoUrl: string | null;
 }

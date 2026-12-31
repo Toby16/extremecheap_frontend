@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { getProfile, login } from '@/api/auth';
+import { getProfile, getProfilePhotos, login } from '@/api/auth';
 import { clearAuthToken, setAuthToken, useAuthToken } from '@/lib/authToken';
 
 export const authQueries = {
@@ -14,6 +14,12 @@ export const authQueries = {
       queryKey: ['auth', 'me'],
       queryFn: ({ signal }) => getProfile(signal),
       staleTime: 5 * 60_000,
+    }),
+  photos: () =>
+    queryOptions({
+      queryKey: ['auth', 'photos'],
+      queryFn: ({ signal }) => getProfilePhotos(signal),
+      staleTime: 30 * 60_000,
     }),
 };
 

@@ -44,6 +44,9 @@ export function CurrencyPicker() {
   const updated = data
     ? new Date(data.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : null
+  const isMobile = window.matchMedia('(max-width: 639px)').matches
+const buttonBottom = buttonRef.current?.getBoundingClientRect().bottom ?? 0
+
 
   return (
     <div
@@ -76,7 +79,8 @@ export function CurrencyPicker() {
       {open && (
         <div
           id={panelId}
-          className="absolute top-full right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-card p-3 shadow-lift"
+          className="fixed top-0 right-4 z-50 mt-2 w-[calc(100vw-2rem)] max-w-[20rem] rounded-xl border border-line bg-card p-3 shadow-lift sm:absolute sm:top-full sm:right-0 sm:mt-2"
+  style={isMobile ? { top: buttonBottom + 8 } : undefined}
         >
           {isPending && (
             <div aria-busy="true" className="space-y-2 p-1">

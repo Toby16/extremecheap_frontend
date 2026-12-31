@@ -1,5 +1,5 @@
 import type { User } from '@/types/api';
-import { ApiError, api, post } from './client';
+import { ApiError, api, post, del } from './client';
 import type {
   RawActivationRequestResponse,
   RawLoginResponse,
@@ -14,6 +14,18 @@ export interface SignupInput {
   last_name: string;
   country_code: string;
   phone_number: string;
+}
+
+export interface ProfileUpdate {
+  username: string;
+  profile_photo?: number;
+  country_code: string;
+  phone_number: string;
+  country: string;
+  state: string;
+  city: string;
+  address: string;
+  postal_code: string;
 }
 
 export const signup = (input: SignupInput) =>
@@ -91,20 +103,73 @@ export function toUser(raw: unknown): User {
   };
 
   const code = get('country_code');
-  const phone = get('phone_number', 'phone');
+  const number = get('phone_number', 'phone');
+  const photoValue = inner.profile_photo ?? top.profile_photo;
+  const photoId =
+    typeof photoValue === 'number'
+      ? photoValue
+      : typeof photoValue === 'string' && /^\d+$/.test(photoValue)
+        ? Number(photoValue)
+        : null;
+  const photoUrl =
+    typeof photoValue === 'string' && /^https:\/\//.test(photoValue)
+      ? photoValue
+      : null;
   return {
     username: get('username', 'user_name'),
     email: get('email'),
     firstName: get('first_name', 'firstname'),
     lastName: get('last_name', 'lastname'),
-    phone: phone
+    phone: number
       ? code
-        ? `+${code.replace(/^\+/, '')} ${phone}`
-        : phone
+        ? `+${code.replace(/^\+/, '')} ${number}`
+        : number
       : null,
+    countryCode: code ? code.replace(/^\+/, '') : null,
+    phoneNumber: number,
+    country: get('country'),
+    state: get('state'),
+    city: get('city'),
+    address: get('address'),
+    postalCode: get('postal_code', 'postcode', 'zip_code'),
+    photoId: photoId,
+    photoUrl: photoUrl,
   };
 }
 
 export async function getProfile(signal?: AbortSignal): Promise<User> {
   return toUser(await api<unknown>('/user/profile/get', { signal }));
+}
+
+export const updateProfile = (input: ProfileUpdate) =>
+  post<unknown>('/user/profile/update', input);
+
+export const changePassword = (input: {
+  old_password: string;
+  new_password: string;
+}) => post<unknown>('/user/profile/changepassword', input);
+
+export const deactivateAccount = () =>
+  del<unknown>('/user/profile/deactivate/');
+
+export const getProfilePhotos = (signal?: AbortSignal) =>
+  api<unknown>('/user/profile/photos', { signal });
+
+export function profileUpdateFrom(
+  user: User,
+  photoId: number | null,
+  overrides: Partial<ProfileUpdate> = {}
+): ProfileUpdate {
+  return {
+    username: user.username ?? '',
+    ...(photoId !== null ? { profile_photo: photoId } : {}),
+    country_code: (user.countryCode ?? '').replace(/\D/g, ''),
+    phone_number: (user.phoneNumber ?? '').replace(/\D/g, ''),
+    country: user.country ?? '',
+    state: user.state ?? '',
+    city: user.city ?? '',
+    address: user.address ?? '',
+    postal_code: user.postalCode ?? '',
+    ...overrides,
+  };
 }
