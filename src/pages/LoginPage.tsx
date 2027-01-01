@@ -7,6 +7,7 @@ import { useLogin } from '@/hooks/useAuth';
 import { clearExpiredNotice, peekExpiredNotice, useAuthToken } from '@/lib/authToken'
 import { safeNext } from '@/lib/safeNext';
 import { primaryButtonClass } from '@/lib/styles';
+import { SocialButtons } from '@/components/auth/SocialButtons';
 
 export function Component() {
   const [sp] = useSearchParams();
@@ -78,6 +79,7 @@ export function Component() {
         </>
       }
     >
+            <SocialButtons next={next} />
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <Field
           name="username"

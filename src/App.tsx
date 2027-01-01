@@ -34,6 +34,8 @@ import { RequireAuth } from './components/auth/RequireAuth'
       <Route element={<RequireAuth />}>
         <Route path="account" lazy={() => import('@/pages/AccountPage')} />
       </Route>
+            <Route path="auth/callback" lazy={() => import('@/pages/AuthCallbackPage')} />
+
 
         <Route path="brands/:brandSlug" lazy={() => import('@/pages/BrandPage')} />
         <Route path=":category" lazy={() => import('@/pages/CategoryPage')} />

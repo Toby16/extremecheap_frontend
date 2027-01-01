@@ -8,6 +8,7 @@ import { AuthShell, FormAlert } from '@/components/auth/AuthShell'
 import { Field, PasswordField } from '@/components/ui/Field'
 import { useAuthToken } from '@/lib/authToken'
 import { primaryButtonClass } from '@/lib/styles'
+import { SocialButtons } from '@/components/auth/SocialButtons'
 
 interface Values {
   first_name: string
@@ -122,6 +123,7 @@ export function Component() {
         </p>
       }
     >
+            <SocialButtons verb="Sign up with" />
       <form onSubmit={onSubmit} noValidate className="space-y-5">
 
         <div className="grid gap-5 sm:grid-cols-2">
