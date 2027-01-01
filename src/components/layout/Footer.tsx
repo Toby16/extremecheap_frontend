@@ -20,7 +20,7 @@ const COLUMNS = [
   },
 ]
 
-const COINS = ['BTC', 'ETH', 'USDT', 'USDC']
+const COINS = ['BTC', 'ETH', 'USDT', 'USDC', 'TRX']
 
 export function Footer() {
   return (

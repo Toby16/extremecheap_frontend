@@ -49,7 +49,7 @@ export const CRYPTO: CryptoInfo = {
       text: 'Follow your order. It arrives in 2 to 5 business days.',
     },
   ],
-  accepted_assets: ['BTC', 'ETH', 'USDT', 'USDC'],
+  accepted_assets: ['BTC', 'ETH', 'USDT', 'USDC', 'TRX'],
 };
 
 // Every claim here must be something the business can prove. No invented figures.
@@ -62,7 +62,7 @@ export const WHY_CHEAP: WhyCheap = {
   },
   ours: {
     label: 'At gadget website',
-    steps: ['Our supplier', 'gadget website', 'You'],
+    steps: ['Our supplier', 'Extreme Cheap', 'You'],
   },
   benefits: [
     {

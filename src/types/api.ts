@@ -341,3 +341,20 @@ export interface SearchResults {
   counts: { slug: CategorySlug; name: string; count: number }[]; // only device types with matches
   total: number;
 }
+
+export interface User {
+  username: string | null;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  countryCode: string | null;
+  phoneNumber: string | null;
+  country: string | null;
+  state: string | null;
+  city: string | null;
+  address: string | null;
+  postalCode: string | null;
+  photoId: number | null;
+  photoUrl: string | null;
+}

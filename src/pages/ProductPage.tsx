@@ -54,7 +54,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
         ]}
       />
 
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <ProductGallery images={images} resetKey={colour ?? 'default'} />
         </div>

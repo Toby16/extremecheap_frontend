@@ -49,6 +49,7 @@ function BrandInCategory({ category, brandSlug }: { category: CategorySlug; bran
           <BrandHeader brand={brand.data} count={inCategory.product_count} />
           <BrandSwitcher category={category} current={brandSlug} />
                     <BrandProducts
+                    brandName={brand.data.name}
             category={category}
             brand={brandSlug}
             title={`${brand.data.name} ${noun}`}

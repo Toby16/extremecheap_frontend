@@ -1,10 +1,21 @@
 import axios from 'axios';
+import { clearAuthToken, getAuthToken } from '@/lib/authToken';
 import type { ApiErrorBody } from '@/types/api';
 
 const http = axios.create({
   baseURL: `${import.meta.env.VITE_API_URL ?? ''}${import.meta.env.VITE_API_PATH ?? '/api/v1'}`,
   headers: { Accept: 'application/json' },
-  withCredentials: true, // for cookie sessions (guest cart) later
+  withCredentials: true,
+});
+
+const isAuthRoute = (url?: string) => (url ?? '').startsWith('/auth/');
+
+// Send the login token with every request, except the login, signup and activation routes.
+http.interceptors.request.use((config) => {
+  const token = getAuthToken();
+  if (token && !isAuthRoute(config.url))
+    config.headers.Authorization = `Bearer ${token}`;
+  return config;
 });
 
 export class ApiError extends Error {
@@ -34,7 +45,6 @@ function detailMessage(detail: unknown): string | null {
   return null;
 }
 
-// Every failure becomes an ApiError (except cancelled requests, which are left alone on purpose).
 http.interceptors.response.use(undefined, (error: unknown) => {
   if (axios.isCancel(error)) return Promise.reject(error);
 
@@ -53,13 +63,45 @@ http.interceptors.response.use(undefined, (error: unknown) => {
       error?: ApiErrorBody['error'];
       detail?: unknown;
     };
+    const message =
+      body.error?.message ??
+      detailMessage(body.detail) ??
+      (statusText || `Request failed (${status})`);
+
+    // The request carried the login token, and the server refused it.
+    const sentToken =
+      Boolean(error.config?.headers?.Authorization) &&
+      !isAuthRoute(error.config?.url);
+    if (sentToken) {
+      if (status === 401) {
+        clearAuthToken({ expired: true });
+        return Promise.reject(
+          new ApiError(
+            401,
+            'SESSION_EXPIRED',
+            'Your session has expired. Please log in again.'
+          )
+        );
+      }
+      if (
+        /\btoken\b/i.test(message) &&
+        /invalid|expired|not valid|malformed|missing|revoked/i.test(message)
+      ) {
+        return Promise.reject(
+          new ApiError(
+            status,
+            'SESSION_INVALID',
+            'We could not confirm your session. Please log in again, then try once more.'
+          )
+        );
+      }
+    }
+
     return Promise.reject(
       new ApiError(
         status,
         body.error?.code ?? `HTTP_${status}`,
-        body.error?.message ??
-          detailMessage(body.detail) ??
-          (statusText || `Request failed (${status})`),
+        message,
         body.error?.details ??
           (Array.isArray(body.detail) ? body.detail : undefined)
       )
@@ -94,6 +136,14 @@ export async function post<T>(
   { signal }: { signal?: AbortSignal } = {}
 ) {
   const res = await http.post<T>(path, body, { signal });
+  return res.status === 204 ? (undefined as T) : res.data;
+}
+
+export async function del<T>(
+  path: string,
+  { signal }: { signal?: AbortSignal } = {}
+) {
+  const res = await http.delete<T>(path, { signal });
   return res.status === 204 ? (undefined as T) : res.data;
 }
 
