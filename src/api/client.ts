@@ -8,10 +8,13 @@ const http = axios.create({
   withCredentials: true,
 });
 
-// Send the login token with every request.
+const isAuthRoute = (url?: string) => (url ?? '').startsWith('/auth/');
+
+// Send the login token with every request, except the login, signup and activation routes.
 http.interceptors.request.use((config) => {
   const token = getAuthToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token && !isAuthRoute(config.url))
+    config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
@@ -42,7 +45,6 @@ function detailMessage(detail: unknown): string | null {
   return null;
 }
 
-// Every failure becomes an ApiError (except cancelled requests, which are left alone on purpose).
 http.interceptors.response.use(undefined, (error: unknown) => {
   if (axios.isCancel(error)) return Promise.reject(error);
 
@@ -57,21 +59,49 @@ http.interceptors.response.use(undefined, (error: unknown) => {
       );
     }
     const { status, statusText, data } = error.response;
-
-    // The token expired or was rejected: log the shopper out. (A wrong password has no token, so it is not affected.)
-    if (status === 401 && getAuthToken()) clearAuthToken();
-
     const body = (data ?? {}) as {
       error?: ApiErrorBody['error'];
       detail?: unknown;
     };
+    const message =
+      body.error?.message ??
+      detailMessage(body.detail) ??
+      (statusText || `Request failed (${status})`);
+
+    // The request carried the login token, and the server refused it.
+    const sentToken =
+      Boolean(error.config?.headers?.Authorization) &&
+      !isAuthRoute(error.config?.url);
+    if (sentToken) {
+      if (status === 401) {
+        clearAuthToken({ expired: true });
+        return Promise.reject(
+          new ApiError(
+            401,
+            'SESSION_EXPIRED',
+            'Your session has expired. Please log in again.'
+          )
+        );
+      }
+      if (
+        /\btoken\b/i.test(message) &&
+        /invalid|expired|not valid|malformed|missing|revoked/i.test(message)
+      ) {
+        return Promise.reject(
+          new ApiError(
+            status,
+            'SESSION_INVALID',
+            'We could not confirm your session. Please log in again, then try once more.'
+          )
+        );
+      }
+    }
+
     return Promise.reject(
       new ApiError(
         status,
         body.error?.code ?? `HTTP_${status}`,
-        body.error?.message ??
-          detailMessage(body.detail) ??
-          (statusText || `Request failed (${status})`),
+        message,
         body.error?.details ??
           (Array.isArray(body.detail) ? body.detail : undefined)
       )

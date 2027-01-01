@@ -64,7 +64,7 @@ export function Header() {
             <ShoppingBag aria-hidden className="size-4" />
           </Link>
           <AccountMenu/>
-          <IconButton label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggle}>
+          <IconButton className='max-[359px]:hidden' label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggle}>
             {theme === 'dark' ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
           </IconButton>
         </div>

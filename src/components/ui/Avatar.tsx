@@ -25,7 +25,7 @@ export function Avatar({ user, className = 'size-10', textClass = 'text-label-md
         src={url}
         alt=""
         onError={() => setFailedUrl(url)}
-        className={`${className} shrink-0 rounded-full bg-surface-2 object-cover`}
+                className={`${className} aspect-square shrink-0 rounded-full bg-surface-2 object-cover`}
       />
     )
   }
@@ -34,7 +34,7 @@ export function Avatar({ user, className = 'size-10', textClass = 'text-label-md
   return (
     <span
       aria-hidden
-      className={`grid ${className} shrink-0 place-items-center rounded-full bg-violet-container ${textClass} text-white`}
+            className={`grid ${className} aspect-square shrink-0 place-items-center rounded-full bg-violet-container ${textClass} text-white`}
     >
       {initials ?? <UserRound className="size-1/2" />}
     </span>

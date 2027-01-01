@@ -1,8 +1,8 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type SubmitEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import { updateProfile, type ProfileUpdate } from '@/api/auth'
-import { FormAlert } from '@/components/auth/AuthShell'
+import { MutationError } from '@/components/auth/MutationError'
 import { Field, SelectField } from '@/components/ui/Field'
 import { COUNTRIES } from '@/lib/countries'
 import { fieldErrorsFrom } from '@/lib/fieldErrors'
@@ -86,7 +86,7 @@ export function ProfileForm({ user, photoId }: { user: User; photoId: number | n
     if (update.isError) update.reset()
   }
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  function onSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const found: Errors = {}
     // These username rules are a guess. The backend has the final say and its message will show here.
@@ -119,7 +119,6 @@ export function ProfileForm({ user, photoId }: { user: User; photoId: number | n
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
-      {update.isError && !hasFieldErrors && <FormAlert message={update.error.message} />}
 
       <Field
         name="username"
@@ -186,6 +185,7 @@ export function ProfileForm({ user, photoId }: { user: User; photoId: number | n
       <Field name="address" label="Address" autoComplete="street-address" value={values.address} onChange={set('address')} error={shown.address} />
       <Field name="postalCode" label="Postal code" autoComplete="postal-code" value={values.postalCode} onChange={set('postalCode')} error={shown.postalCode} />
 
+              {update.isError && !hasFieldErrors && <MutationError error={update.error} />}
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={update.isPending} className={primaryButtonClass}>
           {update.isPending ? 'Saving…' : 'Save changes'}

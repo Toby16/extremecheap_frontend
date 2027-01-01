@@ -11,6 +11,7 @@ function read(): string | null {
 }
 
 let token = read();
+let expiredNotice = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((listener) => listener());
 
@@ -18,15 +19,20 @@ export const getAuthToken = () => token;
 
 export function setAuthToken(next: string) {
   token = next;
+  expiredNotice = false;
   try {
     localStorage.setItem(KEY, next);
-  } catch {}
+  } catch {
+    /* storage unavailable: the login lasts until the page is closed */
+  }
   emit();
 }
 
-export function clearAuthToken() {
+/** `expired: true` means the server rejected the token, so the login page can explain why the shopper is back there. */
+export function clearAuthToken(options: { expired?: boolean } = {}) {
   if (token === null) return;
   token = null;
+  if (options.expired) expiredNotice = true;
   try {
     localStorage.removeItem(KEY);
   } catch {
@@ -34,6 +40,11 @@ export function clearAuthToken() {
   }
   emit();
 }
+
+export const peekExpiredNotice = () => expiredNotice;
+export const clearExpiredNotice = () => {
+  expiredNotice = false;
+};
 
 // Logging in or out in one tab updates the other tabs.
 window.addEventListener('storage', (event) => {

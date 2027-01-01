@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check, X } from 'lucide-react'
 import { profileUpdateFrom, updateProfile } from '@/api/auth'
-import { FormAlert } from '@/components/auth/AuthShell'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorState } from '@/components/ui/states'
 import { useProfilePhotos } from '@/hooks/useProfilePhotos'
 import { photoLabel } from '@/lib/profilePhotos'
 import { primaryButtonClass } from '@/lib/styles'
 import type { User } from '@/types/api'
+import { MutationError } from '../auth/MutationError'
 
 interface Props {
   user: User
@@ -125,7 +125,7 @@ function PickerBody({ user, onClose }: { user: User; onClose: () => void }) {
       </div>
 
       <div className="mt-4">
-        <FormAlert message={save.isError ? save.error.message : null} />
+        <MutationError error={save.error} />
       </div>
 
       <div className="mt-6 flex flex-wrap justify-end gap-3">

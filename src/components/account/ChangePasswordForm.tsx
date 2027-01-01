@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import { changePassword } from '@/api/auth'
-import { FormAlert } from '@/components/auth/AuthShell'
 import { PasswordField } from '@/components/ui/Field'
 import { fieldErrorsFrom } from '@/lib/fieldErrors'
 import { primaryButtonClass } from '@/lib/styles'
+import { MutationError } from '../auth/MutationError'
 
 interface Values {
   current: string
@@ -39,7 +39,7 @@ export function ChangePasswordForm() {
     if (change.isSuccess || change.isError) change.reset()
   }
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  function onSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const found: Errors = {}
     if (!values.current) found.current = 'Enter your current password.'
@@ -57,7 +57,6 @@ export function ChangePasswordForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
-      {change.isError && !hasFieldErrors && <FormAlert message={change.error.message} />}
 
       <PasswordField
         name="current"
@@ -85,6 +84,7 @@ export function ChangePasswordForm() {
         error={shown.confirm}
       />
 
+            {change.isError && !hasFieldErrors && <MutationError error={change.error} />}
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={change.isPending} className={primaryButtonClass}>
           {change.isPending ? 'Changing…' : 'Change password'}

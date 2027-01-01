@@ -66,7 +66,7 @@ const buttonBottom = buttonRef.current?.getBoundingClientRect().bottom ?? 0
         aria-controls={panelId}
         aria-label={`Currency: ${current}. Change currency`}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-card px-3 text-label-lg transition duration-160 ease-standard hover:-translate-y-0.5 hover:border-primary active:scale-95"
+        className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-full border border-line bg-card px-2.5 sm:px-3 text-label-lg transition duration-160 ease-standard hover:-translate-y-0.5 hover:border-primary active:scale-95"
       >
         <Globe aria-hidden className="hidden size-4 sm:block" />
         {current}

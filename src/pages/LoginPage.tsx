@@ -1,39 +1,54 @@
-import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router'
-import { AuthShell, FormAlert } from '@/components/auth/AuthShell'
-import { ForgotPasswordDialog } from '@/components/auth/ForgotPasswordDialog'
-import { Field, PasswordField } from '@/components/ui/Field'
-import { useLogin } from '@/hooks/useAuth'
-import { useAuthToken } from '@/lib/authToken'
-import { safeNext } from '@/lib/safeNext'
-import { primaryButtonClass } from '@/lib/styles'
+import { useEffect, useState, type SubmitEvent } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router';
+import { AuthShell, FormAlert } from '@/components/auth/AuthShell';
+import { ForgotPasswordDialog } from '@/components/auth/ForgotPasswordDialog';
+import { Field, PasswordField } from '@/components/ui/Field';
+import { useLogin } from '@/hooks/useAuth';
+import { clearExpiredNotice, peekExpiredNotice, useAuthToken } from '@/lib/authToken'
+import { safeNext } from '@/lib/safeNext';
+import { primaryButtonClass } from '@/lib/styles';
 
 export function Component() {
-  const [sp] = useSearchParams()
-  const token = useAuthToken()
-  const login = useLogin()
-  const next = safeNext(sp.get('next'))
+  const [sp] = useSearchParams();
+  const token = useAuthToken();
+  const login = useLogin();
+  const next = safeNext(sp.get('next'));
 
-  const [username, setUsername] = useState(sp.get('username') ?? '')
-  const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState<{ username?: string; password?: string }>({})
-  const [forgotOpen, setForgotOpen] = useState(false)
+  const [username, setUsername] = useState(sp.get('username') ?? '');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<{
+    username?: string;
+    password?: string;
+  }>({});
+  const [forgotOpen, setForgotOpen] = useState(false);
 
+    const [expired] = useState(peekExpiredNotice)
+  useEffect(() => {
+    clearExpiredNotice() 
+  }, [])
+
+          {expired && (
+          <p role="status" className="rounded-md border border-line bg-surface-2 px-4 py-3 text-body-md">
+            Your session has ended. Please log in again to continue.
+          </p>
+        )}
   // Logged in (or just logged in): go where the shopper was heading.
-  if (token) return <Navigate to={next} replace />
+  if (token) return <Navigate to={next} replace />;
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const found: typeof errors = {}
-    if (!username.trim()) found.username = 'Enter your username.'
-    if (!password) found.password = 'Enter your password.'
-    setErrors(found)
-    const first = Object.keys(found)[0]
+  function onSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const found: typeof errors = {};
+    if (!username.trim()) found.username = 'Enter your username.';
+    if (!password) found.password = 'Enter your password.';
+    setErrors(found);
+    const first = Object.keys(found)[0];
     if (first) {
-      ;(e.currentTarget.elements.namedItem(first) as HTMLElement | null)?.focus()
-      return
+      (
+        e.currentTarget.elements.namedItem(first) as HTMLElement | null
+      )?.focus();
+      return;
     }
-    login.mutate({ username, password })
+    login.mutate({ username, password });
   }
 
   return (
@@ -44,7 +59,10 @@ export function Component() {
         <>
           <p>
             New here?{' '}
-            <Link to="/signup" className="text-label-lg text-primary hover:underline">
+            <Link
+              to="/signup"
+              className="text-label-lg text-primary hover:underline"
+            >
               Create an account
             </Link>
           </p>
@@ -61,8 +79,6 @@ export function Component() {
       }
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">
-        <FormAlert message={login.isError ? login.error.message : null} />
-
         <Field
           name="username"
           label="Username"
@@ -92,13 +108,22 @@ export function Component() {
             Forgot password?
           </button>
         </div>
+        <FormAlert message={login.isError ? login.error.message : null} />
 
-        <button type="submit" disabled={login.isPending} className={`${primaryButtonClass} w-full`}>
+        <button
+          type="submit"
+          disabled={login.isPending}
+          className={`${primaryButtonClass} w-full`}
+        >
           {login.isPending ? 'Logging in…' : 'Log in'}
         </button>
       </form>
 
-      <ForgotPasswordDialog open={forgotOpen} onClose={() => setForgotOpen(false)} username={username} />
+      <ForgotPasswordDialog
+        open={forgotOpen}
+        onClose={() => setForgotOpen(false)}
+        username={username}
+      />
     </AuthShell>
-  )
+  );
 }

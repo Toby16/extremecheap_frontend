@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { deactivateAccount } from '@/api/auth'
-import { FormAlert } from '@/components/auth/AuthShell'
 import { useAuth } from '@/hooks/useAuth'
+import { MutationError } from '../auth/MutationError'
 
 export function DeactivateAccount() {
   const { logout } = useAuth()
@@ -66,7 +66,7 @@ export function DeactivateAccount() {
             </p>
 
             <div className="mt-4">
-              <FormAlert message={deactivate.isError ? deactivate.error.message : null} />
+              <MutationError error={deactivate.error} />
             </div>
 
             <div className="mt-6 flex flex-wrap justify-end gap-3">

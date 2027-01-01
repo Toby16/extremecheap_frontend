@@ -135,7 +135,6 @@ export function ActivationPanel({ credentials, initialUsername = '' }: Props) {
           : 'Enter your username and password and we will give you your activation link.'}
       </p>
 
-      <FormAlert message={request.isError ? request.error.message : null} />
 
       {!credentials && (
         <>
@@ -160,6 +159,7 @@ export function ActivationPanel({ credentials, initialUsername = '' }: Props) {
         </>
       )}
 
+        <FormAlert message={request.isError ? request.error.message : null} />
       <button type="submit" disabled={request.isPending} className={`${primaryButtonClass} w-full`}>
         {request.isPending ? 'Please wait…' : 'Get my activation link'}
       </button>

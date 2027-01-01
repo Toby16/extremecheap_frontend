@@ -123,7 +123,6 @@ export function Component() {
       }
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">
-        <FormAlert message={create.isError ? create.error.message : null} />
 
         <div className="grid gap-5 sm:grid-cols-2">
           <Field name="first_name" label="First name" autoComplete="given-name" value={values.first_name} onChange={set('first_name')} error={errors.first_name} />
@@ -166,6 +165,7 @@ export function Component() {
           error={errors.password}
         />
 
+      <FormAlert message={create.isError ? create.error.message : null} />
         <button type="submit" disabled={create.isPending} className={`${primaryButtonClass} w-full`}>
           {create.isPending ? 'Creating account…' : 'Create account'}
         </button>

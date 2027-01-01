@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 export function AuthShell({
   title,
@@ -23,11 +23,25 @@ export function AuthShell({
   )
 }
 
-export function FormAlert({ message }: { message: string | null | undefined }) {
+export function FormAlert({ message, action }: { message: string | null | undefined; action?: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  // If the message appears off-screen (for example under a long form), bring it into view.
+  useEffect(() => {
+    if (!message) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ref.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+  }, [message])
+
   if (!message) return null
   return (
-    <p role="alert" className="rounded-md border border-deal/40 bg-deal/10 px-4 py-3 text-body-md">
-      {message}
-    </p>
+    <div
+      ref={ref}
+      role="alert"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-deal/40 bg-deal/10 px-4 py-3 text-body-md"
+    >
+      <p className="min-w-0 flex-1">{message}</p>
+      {action}
+    </div>
   )
 }
